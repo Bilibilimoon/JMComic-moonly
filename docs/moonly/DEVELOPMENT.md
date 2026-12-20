@@ -171,6 +171,7 @@ plugins:
 - 阻塞点：仓库内**未找到**“获取信息按钮”“状态栏”或类似图形界面/代码；无法确定该“获取信息”指现有入口、计划新增的界面，还是外部工具/下游项目里的功能。需用户确认后再定方案。
 - 现有最接近机制（不能当作该需求已存在）：`jmv`（`JmViewUI`，`cli.py:317`）支持一次查询多个车号/链接/混合文本并 `--json` 输出，逐 album 调 `get_album_detail`，没有独立“重试/状态栏”实现；`download_batch`/`BatchResult` 提供批量下载与失败收集；`client.retry_times:5` 与域名切换重试属于客户端请求层；`DownloadProgressPlugin`/`usage_log` 是终端进度与资源状态反馈。
 - 下一步：向用户确认来源与验收标准；盘点重试语义时区分“读信息失败重试”与“下载重试/写操作不重试”（见 §8）。
+- **2026-12-20 新线索（待用户确认）**：`tonquer/JMComic-qt`（禁漫天堂 PC 客户端，PySide6/Qt）的“批量下载”窗口（`ui/ui_download_some.ui`）有 `获取信息` 按钮（`loadInfoButton`）与“状态”列；`src/view/download/download_some_view.py` 的 `Start()` 目前会调用 3 次 `StartGetBookInfo()`，`OpenBookBack` 失败后不回队重试。其 `src/requirements_nosr.txt` 固定 `jmcomic==2.6.20`。若用户确认使用的是该软件，R1 应改在 JMComic-qt 仓库，而非本库。
 
 ### R2 下载文件名可选加 JM 号 —— **待开始（先确认展示形式）**
 - 要点：下载得到的文件，其文件名支持**可选地**加上 JM 号。
@@ -213,6 +214,7 @@ plugins:
 | 2026-12-20 | 调研与文档建立 | 只读调研 jmcomic 2.7.16（moonly @ 47daf94）：模块职责、调用链、插件、配置/命名、导出、测试与 CI、界面检索；建立本开发文档并登记 R1–R5 | `docs/moonly/DEVELOPMENT.md`（新增；未改源码/配置） | 静态阅读 + grep + `git status/rev-parse`；**未安装依赖、测试未实跑** |
 | 2026-12-20 | 文档提交 | 初版开发文档提交并推送（`02cb681`） | `docs/moonly/DEVELOPMENT.md` | commit `02cb681` → `origin/moonly`；push exit=0 |
 | 2026-12-20 | 环境与基线 | 建 `.venv` 并安装 dev 依赖 + editable jmcomic；跑 3 个离线测试模块 | `.venv/`（未入库），无源码改动 | pip exit=0，`import jmcomic` → 2.7.16；unittest **Ran 31 tests OK**；在线测试未跑 |
+| 2026-12-20 | 线索 | 找到与用户描述一致的“获取信息/状态/批量下载”界面：tonquer/JMComic-qt（依赖 jmcomic==2.6.20 使用本库）；待用户确认是否为所用软件 | 仅文档 | GitHub 代码搜索 + 读取 `ui/ui_download_some.ui`、`src/view/download/download_some_view.py`、`src/requirements_nosr.txt` |
 
 ## 10. 给下一个 agent 的接手清单
 
