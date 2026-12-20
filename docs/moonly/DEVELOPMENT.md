@@ -16,7 +16,7 @@
 
 - 项目：`jmcomic` 2.7.16（Python 下载器 / API 封装，基于 jmcomic 2.7.16，上游 hect0x7/JMComic-Crawler-Python）；支持网页端与移动端 API、同步/异步、批量下载、插件与 Feature 导出。
 - 远程与分支策略：`origin` = 你的 fork（Bilibilimoon/JMComic-moonly，当前分支上游）；`upstream` = 官方仓库 hect0x7/JMComic-Crawler-Python。约定 **`master` = 上游镜像，`moonly` = 个人开发分支**；日常开发在 `moonly`，上游同步时以 `upstream/master` 为准更新镜像，再同步进 `moonly`（同步命令与推送时机由用户/lead 决定；当前仅有该策略约定）。
-- 当前状态（2026-12-20 核对）：分支 `moonly`（跟踪 `origin/moonly`）；HEAD `47daf94d99d72342b33267940b43395861767d24`（`47daf94`），`git describe` = `v2.7.16-1-g47daf94`；调研时 `origin/moonly`、`origin/master`、`upstream/master` 均为 `47daf94`，**无独有提交**；工作区干净。
+- 当前状态（2026-12-20 更新）：分支 `moonly`（跟踪 `origin/moonly`）；HEAD `02cb681`（= 上游 `47daf94` / `v2.7.16` + 开发文档提交，已推送 `origin/moonly`）；`master` / `origin/master` / `upstream/master` 仍在 `47daf94`。调研时无独有提交；当前唯一独有提交是 `docs: 建立 moonly 开发文档并记录项目调研`。
 - 版本与入口：`__version__` 单源在 `src/jmcomic/__init__.py:5`（`2.7.16`）；console scripts：`jmcomic = jmcomic.cli:main`、`jmv = jmcomic.cli:view_main`；`python -m jmcomic` 亦可。
 - 约束：Python >= 3.10（README 推荐 3.14）；核心依赖 `curl-cffi>=0.11.2`、`pillow`、`pycryptodome`、`pyyaml`；重依赖/可选能力走 extras/插件（见 §5、§8）。
 - 本项目没有现成图形界面（无“多选/获取信息按钮/状态栏”，见 §7 R1）；当前分支 `moonly` 不在 CI 的 `push dev` 触发条件内（见 §3）。
@@ -24,7 +24,9 @@
 ## 3. 环境与测试
 
 **本机现状（2026-12-20 调研）**
-- Python 3.11.13（`F:/RobotArm/miniconda/python.exe`）、pip 25.1；`uv` 在 `C:/Users/moonly/.local/bin/uv.exe`。当时已装 pillow、psutil、PyYAML、rich 等，但**无 `curl_cffi` 等**；`PYTHONPATH=src python -c 'import jmcomic'` 报 `ModuleNotFoundError: No module named 'curl_cffi'`（`src/jmcomic/jm_async_client.py:18`）。因此**本次调研测试未实跑**；下列在线/离线分组是按测试基类与 fixture 的静态判断。
+- 调研时（已过时）：系统 Python 3.11.13 缺 `curl_cffi` 等，`PYTHONPATH=src python -c 'import jmcomic'` 报 `ModuleNotFoundError: No module named 'curl_cffi'`（`src/jmcomic/jm_async_client.py:18`）。
+- **环境已就绪（2026-12-20）**：仓库内已建 `.venv`（Python 3.11.13，已被 .gitignore 忽略）；执行 `.\.venv\Scripts\python.exe -m pip install -r .github\requirements-dev.txt -e . -i https://pypi.tuna.tsinghua.edu.cn/simple` 成功，`import jmcomic` → `2.7.16`（pip exit=0）。已跑离线基线：`cd tests && ..\.venv\Scripts\python.exe -m unittest test_jmcomic.test_jm_dir_rule test_jmcomic.test_workflow_download test_jmcomic.test_jm_download_manifest` → **Ran 31 tests in 0.210s — OK**。在线集成测试仍未实跑；下列在线/离线分组仍是基于测试基类与 fixture 的静态判断。
+- 运行测试/命令请统一使用 `.venv\Scripts\python.exe`（勿污染系统 Python）。
 - 依赖安装（`CONTRIBUTING.md:26-32`）：
 ```bash
 uv venv
@@ -209,11 +211,13 @@ plugins:
 | 日期 | 类型 | 变更摘要 | 涉及文件 | 验证/证据 |
 |---|---|---|---|---|
 | 2026-12-20 | 调研与文档建立 | 只读调研 jmcomic 2.7.16（moonly @ 47daf94）：模块职责、调用链、插件、配置/命名、导出、测试与 CI、界面检索；建立本开发文档并登记 R1–R5 | `docs/moonly/DEVELOPMENT.md`（新增；未改源码/配置） | 静态阅读 + grep + `git status/rev-parse`；**未安装依赖、测试未实跑** |
+| 2026-12-20 | 文档提交 | 初版开发文档提交并推送（`02cb681`） | `docs/moonly/DEVELOPMENT.md` | commit `02cb681` → `origin/moonly`；push exit=0 |
+| 2026-12-20 | 环境与基线 | 建 `.venv` 并安装 dev 依赖 + editable jmcomic；跑 3 个离线测试模块 | `.venv/`（未入库），无源码改动 | pip exit=0，`import jmcomic` → 2.7.16；unittest **Ran 31 tests OK**；在线测试未跑 |
 
 ## 10. 给下一个 agent 的接手清单
 
 - [ ] 先读本文件 §7 与 §8；向 lead 确认本轮可推进的需求：R1 仍阻塞（需用户确认“获取信息”来源），R3 需先讨论方案，勿擅自开工；R2 先确认文件名格式与作用范围。
-- [ ] `git status`、`git branch --show-current`、`git rev-parse HEAD` 核对状态（写本文件时：`moonly`、`47daf94`、工作区干净）；未经明确授权不切分支、不改远程、不 push、不发版。
+- [ ] `git status`、`git branch --show-current`、`git rev-parse HEAD` 核对状态（写本文件时：`moonly`、`02cb681`）；未经明确授权不切分支、不改远程、不 push、不发版。
 - [ ] 安装 dev 依赖（§3）；先跑离线测试子集并记录真实退出码/结果到 §9；在此之前不得引用任何“已通过”的测试结论（初始基线未实跑）。
 - [ ] 读相关源码与教程：`src/jmcomic/jm_option.py`（`DirRule`/`JmOption`）、`jm_downloader.py`、`jm_plugin.py`、`jm_feature.py`、`cli.py`、`api.py`、`assets/docs/sources/tutorial/13_export_and_feature.md`、`2_command_line.md`。
 - [ ] 设计时优先复用：批量 `download_batch`/`BatchResult`、`jmv` 的 `album_to_dict` 信息结构、`Feature`/`JmOptionPlugin`、`collect_export_images`/`DownloadManifest`、`DownloadControl`。
